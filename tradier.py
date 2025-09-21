@@ -1,36 +1,38 @@
 import requests
 
-# What are the calls we need to make?
-
-# 1. Place an equity order
-#     POST /v1/accounts/{account_id}/orders
-# 2. Get account balances - Websocket
-#     GET /v1/accounts/{account_id}/balances
-# 3. Get account positions - Websocket
-#     GET /v1/accounts/{account_id}/positions
-
-
-
-
-
 class TradierMiddleware:
     def __init__(self, token):
         self.token = token
         self.base_url = 'https://api.tradier.com/v1'
 
+    def login(self):
+        # Authenthenticate and Authorize using the OAuth2.0 flow
+        pass
+
+    def get_authorization_code(self, client_id):
+        # GET /v1/oauth/authorize
+        #
+        # /v1/oauth/authorize?client_id={clientId}&scope={scopes}&state={state}
+        url = f'{self.base_url}/oauth/authorize'
+
+        scope = 'read,write,trade,market,stream'
+
+        response = requests.get(url, params={
+            'client_id': client_id,
+            'scope': scope,
+            'state': 'xyz' 
+        })
+        return response.url  # Redirect user to this URL to authorize the app
+
+    def get_access_token(self, authorization_code):
+        # POST /v1/oauth/token
+        pass
+
+
     def equity_order(self, account_id, order_data):
 
         # POST /v1/accounts/{account_id}/orders
         url = f'{self.base_url}/accounts/{account_id}/orders'
-
-        # order_data = {
-        #     "class": "equity",
-        #     "symbol": box['symbol'],
-        #     "side": order_data['side'], # buy, buy_to_cover, sell, sell_short
-        #     "quantity": box['quantity'],
-        #     "type": "market",
-        #     "duration": "day",
-        # }
 
         headers = {
             'Authorization': f'Bearer {self.token}',
